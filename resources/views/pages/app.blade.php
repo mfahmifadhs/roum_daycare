@@ -114,6 +114,17 @@
                         </a>
                     </li>
 
+                    <li class="pc-item">
+                        <a href="{{ route('u.absen') }}" class="pc-link">
+                            <span class="pc-micon">
+                                <svg class="pc-icon">
+                                    <use xlink:href="#custom-home"></use>
+                                </svg>
+                            </span>
+                            <span class="pc-mtext">Riwayat Absensi</span>
+                        </a>
+                    </li>
+
                     <!-- @if (Auth::user()->anak)
                     <li class="pc-item">
                         <a href="{{ route('anak.detail', Auth::user()->anak->id) }}" class="pc-link">
@@ -194,7 +205,7 @@
                             <span class="pc-mtext">Data Kehadiran</span>
                         </a>
                     </li>
-                    
+
                     <li class="pc-item">
                         <a href="{{ route('anak') }}" class="pc-link">
                             <span class="pc-micon">
@@ -205,7 +216,7 @@
                             <span class="pc-mtext">Data Anak</span>
                         </a>
                     </li>
-                    
+
                     <li class="pc-item">
                         <a href="{{ route('pengasuh') }}" class="pc-link">
                             <span class="pc-micon">
@@ -216,7 +227,7 @@
                             <span class="pc-mtext">Data Pengasuh</span>
                         </a>
                     </li>
-                    
+
                     <li class="pc-item">
                         <a href="{{ route('users') }}" class="pc-link">
                             <span class="pc-micon">

@@ -27,7 +27,7 @@ Route::get('/login', function () {
     return view('login');
 })->name('login');
 
-Route::get('absen', [AbsenController::class, 'index'])->name('absen');
+Route::get('absensi-kehadiran', [AbsenController::class, 'index'])->name('absen');
 Route::post('absen', [AbsenController::class, 'store'])->name('absen.store');
 
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');
@@ -35,7 +35,7 @@ Route::post('login', [AuthController::class, 'post'])->name('login.post');
 
 Route::get('register', [RegisterController::class, 'index'])->name('register');
 Route::get('check-nip', [RegisterController::class, 'checkNip'])->name('check-nip');
-Route::post('register-post', [RegisterController::class, 'store'])->name('register.post');
+Route::post('register-store', [RegisterController::class, 'store'])->name('register.store');
 
 Route::get('getUker/{id}', [UkerController::class, 'getUker'])->name('getUker');
 
@@ -51,8 +51,9 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('profile',   [HomeController::class, 'profile'])->name('profile');
     Route::post('profile',  [HomeController::class, 'updateProfile'])->name('profile.update');
 
-    
+
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('u/absen',   [AbsenController::class, 'index'])->name('u.absen');
 
     Route::get('anak/detail/{id}',      [AnakController::class, 'detail'])->name('anak.detail');
     Route::get('anak/edit/{id}',        [AnakController::class, 'edit'])->name('anak.edit');
@@ -68,7 +69,7 @@ Route::group(['middleware' => 'auth'], function () {
     Route::post('pengasuh/tambah',      [PengasuhController::class, 'store'])->name('pengasuh.post');
     Route::post('pengasuh/delete/{id}', [PengasuhController::class, 'destroy'])->name('pengasuh.destroy');
     Route::post('pengasuh/update/{id}', [PengasuhController::class, 'update'])->name('pengasuh.update');
-    
+
     Route::get('create',    [AnakController::class, 'create'])->name('anak.create');
     Route::get('anak',      [AnakController::class, 'index'])->name('anak');
     Route::get('anak/{id}', [AnakController::class, 'detail'])->name('anak.detail');
@@ -104,6 +105,6 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('peserta/detail',  [PesertaController::class, 'detail'])->name('peserta.detail');
 
     Route::post('kuota/update/{id}',  [SettingController::class, 'updateKuota'])->name('kuota.update');
-    
+
 
 });

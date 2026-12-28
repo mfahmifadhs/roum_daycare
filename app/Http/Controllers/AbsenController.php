@@ -13,12 +13,61 @@ use Illuminate\Http\Request;
 
 class AbsenController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $auth = auth()->user();
+
+        if ($auth) {
+
+            $query = Absen::query();
+
+            // DEFAULT FILTER
+            // Jika parameter bulan tidak dikirim, gunakan bulan sekarang.
+            // Jika parameter bulan dikirim tetapi kosong, tampilkan semua bulan.
+            $bulan = $request->query->has('bulan')
+                ? $request->input('bulan')
+                : now()->month;
+
+            $tahun = $request->query->has('tahun')
+                ? $request->input('tahun')
+                : now()->year;
+
+            // FILTER BULAN
+            if ($bulan !== null && $bulan !== '') {
+                $query->whereMonth('tanggal', $bulan);
+            }
+
+            // FILTER TAHUN
+            if ($tahun !== null && $tahun !== '') {
+                $query->whereYear('tanggal', $tahun);
+            }
+
+            // FILTER ANAK
+            $query->where('anak_id', $auth->anak->id);
+
+            // RELASI
+            $query->with('anak.user');
+
+            // SORTING
+            if ($request->sort == 'terlama') {
+                $query->orderBy('tanggal', 'asc');
+            } else {
+                $query->orderBy('tanggal', 'desc');
+            }
+
+            $absen = $query->paginate(10)->withQueryString();
+
+            return view('pages.users.absen', compact(
+                'absen',
+                'bulan',
+                'tahun'
+            ));
+        }
+
         $dataAbsen = Absen::with('anak.user')
-        ->whereDate('check_in', Carbon::today())
-        ->latest()
-        ->get();
+            ->whereDate('check_in', Carbon::today())
+            ->latest()
+            ->get();
 
         return view('absen', compact('dataAbsen'));
     }
@@ -28,7 +77,7 @@ class AbsenController extends Controller
         $kode       = $request->kode;
         $tanggal    = Carbon::today()->toDateString();
         $anak       = Anak::where('kode', $kode)->first();
-    
+
         if (!$anak) {
             return back()->with(
                 'error',
@@ -103,7 +152,7 @@ class AbsenController extends Controller
             );
 
             if (now()->gt(today()->setTime(8, 0))) {
-                
+
                 Absen::where('id', $absenId)->update([
                     'status_checkin' => 'terlambat'
                 ]);
@@ -148,7 +197,7 @@ class AbsenController extends Controller
                     $penalti->save();
                 }
 
-                
+
                 if ($peserta && !$peserta->waktu_keluar) {
                     Peserta::where('id', $peserta->id)->update([
                         'waktu_keluar' => now()

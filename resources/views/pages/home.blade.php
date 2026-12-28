@@ -9,7 +9,7 @@
                 <div class="row align-items-center">
                     <div class="col-md-12">
                         <div class="page-header-title">
-                            <h2 class="mb-0">Selamat Datang, Kak Users</h2>
+                            <h2 class="mb-0">Selamat Datang, {{ Auth::user()->nama }}</h2>
                         </div>
                     </div>
                 </div>

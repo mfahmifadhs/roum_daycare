@@ -325,6 +325,11 @@
                         Login
                     </button>
 
+                    <!-- <a type="button" href="{{ route('register') }}" class="btn btn-primary w-100 btn-login my-2 pt-3" id="btnLogin">
+                        <i class="bi bi-box-arrow-in-right"></i>
+                        Daftar
+                    </a> -->
+
                     <div class="text-center mt-4 bottom-link">
                         Belum punya akun?
                         <a href="{{ route('register') }}">Daftar Sekarang</a>

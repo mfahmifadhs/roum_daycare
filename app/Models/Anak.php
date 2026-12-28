@@ -49,7 +49,7 @@ class Anak extends Model
     public function peserta() {
         return $this->hasMany(Peserta::class, 'anak_id');
     }
-    
+
     public function laporan() {
         return $this->hasMany(Laporan::class, 'anak_id');
     }
