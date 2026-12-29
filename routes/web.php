@@ -27,7 +27,7 @@ Route::get('/login', function () {
     return view('login');
 })->name('login');
 
-Route::get('absensi-kehadiran', [AbsenController::class, 'index'])->name('absen');
+Route::get('absensi-kehadiran', [AbsenController::class, 'home'])->name('absen');
 Route::post('absensi-kehadiran', [AbsenController::class, 'store'])->name('absen.store');
 
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');
