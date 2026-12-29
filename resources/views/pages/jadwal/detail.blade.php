@@ -238,8 +238,7 @@
                         <div class="card-body p-0">
 
                             <ul class="list-group list-group-flush" id="listPeserta">
-
-                                @forelse ($jadwal->peserta as $item)
+                                @forelse ($jadwal->peserta->sortBy('waktu_masuk') as $item)
                                     @php
 
                                         $laporan = \App\Models\Laporan::where('jadwal_id', $jadwal->id)
@@ -355,7 +354,7 @@
                                                     @if ($item->waktu_keluar == null && $item->status == 'false')
                                                         <span class="badge bg-light-danger text-dark">
                                                             <div class="fw-semibold mb-1">
-                                                            <i class="ti ti-clock me-1"></i>
+                                                                <i class="ti ti-clock me-1"></i>
                                                                 Pulang lebih awal ({{ $item->keterangan }})
                                                             </div>
                                                         </span>
