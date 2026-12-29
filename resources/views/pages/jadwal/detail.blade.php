@@ -238,7 +238,7 @@
                         <div class="card-body p-0">
 
                             <ul class="list-group list-group-flush" id="listPeserta">
-                                @forelse ($jadwal->peserta->sortBy(fn ($item) => $item->waktu_masuk === null)->sortBy('waktu_masuk') as $item)
+                                @forelse ($jadwal->peserta->sortByDesc('waktu_masuk') as $item)
                                     @php
 
                                         $laporan = \App\Models\Laporan::where('jadwal_id', $jadwal->id)
