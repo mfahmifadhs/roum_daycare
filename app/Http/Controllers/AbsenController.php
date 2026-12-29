@@ -251,8 +251,14 @@ class AbsenController extends Controller
                     $absen->paket_id        = $anak->paket_id;
                     $absen->keterangan      = $request->keterangan;
                     $absen->status          = 'false';
-
                     $absen->save();
+
+                    $jadwal     = Jadwal::whereDate('tanggal', $tanggal)->first();
+                    $peserta    = Peserta::where('jadwal_id', $jadwal->id)->where('anak_id', $anak->id)->first();
+                    Peserta::where('id', $peserta->id)->update([
+                        'keterangan' => $request->keterangan,
+                        'status'     => 'false'
+                    ]);
                 }
 
                 // ==========================================
@@ -272,8 +278,15 @@ class AbsenController extends Controller
                     $absen->status_checkout  = 'false';
                     $absen->keterangan       = $request->keterangan;
                     $absen->status           = 'false';
-
                     $absen->save();
+
+                    $jadwal     = Jadwal::whereDate('tanggal', $tanggal)->first();
+                    $peserta    = Peserta::where('jadwal_id', $jadwal->id)->where('anak_id', $anak->id)->first();
+                    Peserta::where('id', $peserta->id)->update([
+                        'keterangan'   => $request->keterangan,
+                        'waktu_keluar' => Carbon::today()->setTimeFromTimeString($request->perkiraan_waktu_jemput)->format('Y-m-d H:i:s'),
+                        'status'       => 'false'
+                    ]);
                 }
             });
 

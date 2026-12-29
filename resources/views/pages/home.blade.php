@@ -503,7 +503,7 @@
                                     @endphp
 
                                     {{-- INFORMASI DAN TOMBOL LAPORAN --}}
-                                    @if ($tidakHadir || $absen->status_checkout == 'false')
+                                    @if ($absen && ($tidakHadir || $absen->status_checkout == 'false'))
                                         <div class="alert alert-danger border-0 rounded-3 mt-3 mb-0 small">
 
                                             <div class="d-flex align-items-start gap-2">
