@@ -338,6 +338,14 @@
                                     1 Hari
                                 </option>
 
+                                <option value="3">
+                                    3 Hari Kerja
+                                </option>
+
+                                <option value="4">
+                                    4 Hari Kerja
+                                </option>
+
                                 <option value="5">
                                     5 Hari Kerja
                                 </option>
