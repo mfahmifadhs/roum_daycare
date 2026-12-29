@@ -15,6 +15,8 @@ class AbsenController extends Controller
 {
     public function index(Request $request)
     {
+        $auth = auth()->user();
+
         $query = Absen::query();
 
         // DEFAULT FILTER

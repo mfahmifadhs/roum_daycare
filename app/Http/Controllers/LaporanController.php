@@ -25,6 +25,136 @@ class LaporanController extends Controller
         return view('pages.laporan.create', compact('peserta', 'kategori', 'pengasuh'));
     }
 
+    public function laporanUser()
+    {
+        $id = auth()->user()->anak->id;
+
+        $anak = Anak::with([
+            'laporan.detail.kategori',
+            'user.uker'
+        ])->findOrFail($id);
+
+        $laporan = Laporan::with([
+            'detail.kategori',
+            'pengasuh'
+        ])
+            ->where('anak_id', $id)
+            ->orderBy('tanggal', 'desc')
+            ->get();
+
+        // REKAP KEGIATAN
+        $rekapKegiatan = [];
+
+        foreach ($laporan as $item) {
+
+            foreach ($item->detail->where('keterangan', 'Kegiatan') as $detail) {
+
+                $nama = $detail->kategori->deskripsi;
+
+                if (!isset($rekapKegiatan[$nama])) {
+
+                    $rekapKegiatan[$nama] = [
+                        'Sangat Baik' => 0,
+                        'Baik' => 0,
+                        'Cukup' => 0,
+                        'Perlu Pendampingan' => 0,
+                    ];
+                }
+
+                if (isset($rekapKegiatan[$nama][$detail->nilai])) {
+                    $rekapKegiatan[$nama][$detail->nilai]++;
+                }
+            }
+        }
+
+        // REKAP PERKEMBANGAN
+        $rekapPerkembangan = [];
+
+        foreach ($laporan as $item) {
+
+            foreach ($item->detail->where('keterangan', 'Perkembangan') as $detail) {
+
+                $nama = $detail->kategori->deskripsi;
+
+                if (!isset($rekapPerkembangan[$nama])) {
+
+                    $rekapPerkembangan[$nama] = [
+                        'MB' => 0,
+                        'BSH' => 0,
+                        'BSB' => 0,
+                    ];
+                }
+
+                if (isset($rekapPerkembangan[$nama][$detail->nilai])) {
+                    $rekapPerkembangan[$nama][$detail->nilai]++;
+                }
+            }
+        }
+
+        $moodAnak = LaporanDetail::select(
+            'nilai',
+            DB::raw('count(*) as total')
+        )
+            ->whereHas('kategori', function ($q) {
+                $q->where('kategori', 'mood');
+            })
+            ->whereHas('laporan', function ($q) use ($id) {
+                $q->where('anak_id', $id);
+            })
+            ->groupBy('nilai')
+            ->orderByDesc('total')
+            ->get();
+
+        $totalMood = $moodAnak->sum('total');
+
+        $kondisiAnak = LaporanDetail::select(
+            'nilai',
+            DB::raw('count(*) as total')
+        )
+            ->whereHas('kategori', function ($q) {
+                $q->where('kategori', 'kondisi');
+            })
+            ->whereHas('laporan', function ($q) use ($id) {
+                $q->where('anak_id', $id);
+            })
+            ->groupBy('nilai')
+            ->orderByDesc('total')
+            ->get();
+
+        $totalKondisi = $kondisiAnak->sum('total');
+
+        $perkembanganAnak = LaporanDetail::select(
+            'kategori_id',
+            DB::raw('AVG(
+            CASE
+                WHEN nilai = "MB" THEN 1
+                WHEN nilai = "BSH" THEN 2
+                WHEN nilai = "BSB" THEN 3
+                ELSE 0
+            END
+        ) as rata_nilai'),
+            DB::raw('COUNT(*) as total')
+        )
+            ->with('kategori')
+            ->whereHas('kategori', function ($q) {
+                $q->where('kategori', 'perkembangan');
+            })
+            ->whereHas('laporan', function ($q) use ($id) {
+                $q->where('anak_id', $id);
+            })
+            ->groupBy('kategori_id')
+            ->get();
+
+        $rekap = new \stdClass();
+        $rekap->moodAnak = $moodAnak;
+        $rekap->totalMood = $totalMood;
+        $rekap->kondisiAnak = $kondisiAnak;
+        $rekap->totalKondisi = $totalKondisi;
+        $rekap->perkembanganAnak = $perkembanganAnak;
+
+        return view('pages.users.laporan', compact('anak', 'rekap', 'rekapKegiatan', 'rekapPerkembangan'));
+    }
+
     public function form(Request $request)
     {
         $jadwal = null;
