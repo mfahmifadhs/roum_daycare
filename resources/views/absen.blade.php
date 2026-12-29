@@ -8,14 +8,11 @@
 
     <title>Absensi DayCare Kemenkes</title>
 
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-        rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <link rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -133,11 +130,9 @@
             {{-- LEFT --}}
             <div class="col-lg-4 left-side">
 
-                <img src="{{ asset('dist/images/logo-kemenkes.png') }}"
-                    class="logo-kemenkes">
+                <img src="{{ asset('dist/images/logo-kemenkes.png') }}" class="logo-kemenkes">
 
-                <img src="https://cdn-icons-png.flaticon.com/512/3022/3022256.png"
-                    class="illustration">
+                <img src="https://cdn-icons-png.flaticon.com/512/3022/3022256.png" class="illustration">
 
                 <div class="left-title">
 
@@ -172,9 +167,7 @@
                 {{-- FORM ABSENSI --}}
                 <div class="scan-box mb-4">
 
-                    <form id="formAbsensi"
-                        action="{{ route('absen.store') }}"
-                        method="POST">
+                    <form id="formAbsensi" action="{{ route('absen.store') }}" method="POST">
 
                         @csrf
 
@@ -192,13 +185,8 @@
 
                             </span>
 
-                            <input type="text"
-                                class="form-control"
-                                name="kode"
-                                id="kode"
-                                placeholder="Scan QR Code..."
-                                autofocus
-                                required>
+                            <input type="text" class="form-control" name="kode" id="kode"
+                                placeholder="Scan QR Code..." autofocus required>
 
                         </div>
 
@@ -256,98 +244,81 @@
                             <tbody>
 
                                 @forelse($dataAbsen as $item)
+                                    <tr>
+                                        <td class="text-center">{{ $loop->iteration }}</td>
+                                        <td>
 
-                                <tr>
-                                    <td class="text-center">{{ $loop->iteration }}</td>
-                                    <td>
+                                            {{ $item->anak->nama }}
 
-                                        {{ $item->anak->nama }}
+                                        </td>
 
-                                    </td>
+                                        <td>
 
-                                    <td>
+                                            {{ $item->anak->user->nama }}
 
-                                        {{ $item->anak->user->nama }}
+                                        </td>
 
-                                    </td>
+                                        <td>
 
-                                    <td>
+                                            @if ($item->check_in)
+                                                <span class="badge bg-light-success text-success">
 
-                                        @if($item->check_in)
+                                                    {{ \Carbon\Carbon::parse($item->check_in)->format('H:i') }}
 
-                                        <span class="badge bg-light-success text-success">
+                                                </span>
+                                            @else
+                                                -
+                                            @endif
 
-                                            {{ \Carbon\Carbon::parse($item->check_in)->format('H:i') }}
+                                        </td>
 
-                                        </span>
+                                        <td>
 
-                                        @else
+                                            @if ($item->check_out)
+                                                <span class="badge bg-light-primary text-primary">
 
-                                        -
+                                                    {{ \Carbon\Carbon::parse($item->check_out)->format('H:i') }}
 
-                                        @endif
+                                                </span>
+                                            @else
+                                                -
+                                            @endif
 
-                                    </td>
+                                        </td>
 
-                                    <td>
+                                        <td>
 
-                                        @if($item->check_out)
+                                            @if ($item->status_checkin == 'true' && $item->status_checkout == 'true')
+                                                <span class="badge bg-success">
+                                                    Hadir
+                                                </span>
+                                            @elseif($item->status_checkin == 'true' || $item->status_checkout == 'false')
+                                                <span class="badge bg-warning">
+                                                    Pulang Lebih Awal
+                                                </span>
+                                            @elseif($item->status_checkin == 'true' || $item->status_checkout == 'false')
+                                                <span class="badge bg-danger">
+                                                    Izin
+                                                </span>
+                                            @endif
 
-                                        <span class="badge bg-light-primary text-primary">
+                                        </td>
 
-                                            {{ \Carbon\Carbon::parse($item->check_out)->format('H:i') }}
-
-                                        </span>
-
-                                        @else
-
-                                        -
-
-                                        @endif
-
-                                    </td>
-
-                                    <td>
-
-                                        @if($item->status == 'true')
-
-                                        <span class="badge bg-success">
-                                            Hadir
-                                        </span>
-
-                                        @elseif($item->status == 'false')
-
-                                        <span class="badge bg-warning">
-                                            Tidak Hadir
-                                        </span>
-
-                                        @else
-
-                                        <span class="badge bg-danger">
-                                            Penalti
-                                        </span>
-
-                                        @endif
-
-                                    </td>
-
-                                </tr>
+                                    </tr>
 
                                 @empty
 
-                                <tr>
+                                    <tr>
 
-                                    <td colspan="5"
-                                        class="text-center py-5 text-muted">
+                                        <td colspan="5" class="text-center py-5 text-muted">
 
-                                        <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
 
-                                        Belum ada data kehadiran
+                                            Belum ada data kehadiran
 
-                                    </td>
+                                        </td>
 
-                                </tr>
-
+                                    </tr>
                                 @endforelse
 
                             </tbody>
@@ -364,7 +335,7 @@
 
     </div>
 
-    
+
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
@@ -424,28 +395,28 @@
     </script>
 
     @if (session('success'))
-    <script>
-        Swal.fire({
-            toast: true,
-            icon: 'success',
-            title: `{!! session('success') !!}`,
-            showConfirmButton: false,
-            timer: 3000
-        });
-    </script>
+        <script>
+            Swal.fire({
+                toast: true,
+                icon: 'success',
+                title: `{!! session('success') !!}`,
+                showConfirmButton: false,
+                timer: 3000
+            });
+        </script>
     @endif
 
     @if (session('error'))
-    <script>
-        Swal.fire({
-            toast: true,
-            icon: 'error',
-            title: `{!! session('error') !!}`,
-            showConfirmButton: false,
-            confirmButtonColor: '#dc3545',
-            timer: 3000
-        });
-    </script>
+        <script>
+            Swal.fire({
+                toast: true,
+                icon: 'error',
+                title: `{!! session('error') !!}`,
+                showConfirmButton: false,
+                confirmButtonColor: '#dc3545',
+                timer: 3000
+            });
+        </script>
     @endif
 
 </body>

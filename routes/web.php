@@ -51,10 +51,10 @@ Route::group(['middleware' => 'auth'], function () {
     Route::get('profile',   [HomeController::class, 'profile'])->name('profile');
     Route::post('profile',  [HomeController::class, 'updateProfile'])->name('profile.update');
 
-
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('u/absen',   [AbsenController::class, 'index'])->name('u.absen');
     Route::get('u/laporan', [LaporanController::class, 'laporanUser'])->name('u.laporan');
+    Route::post('absen/update/{id}',   [AbsenController::class, 'update'])->name('absen.update');
 
     Route::get('anak/detail/{id}',      [AnakController::class, 'detail'])->name('anak.detail');
     Route::get('anak/edit/{id}',        [AnakController::class, 'edit'])->name('anak.edit');

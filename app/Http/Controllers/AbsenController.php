@@ -10,6 +10,7 @@ use App\Models\Jadwal;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use DB;
 
 class AbsenController extends Controller
 {
@@ -106,32 +107,16 @@ class AbsenController extends Controller
                 'Peserta sedang terkena pinalti'
             );
         }
-
-        // CEK TERDAFTAR HARI INI
-        // $jadwalHariIni = Peserta::whereHas(
-        //     'jadwal',
-        //     function ($q) {
-        //         $q->whereDate(
-        //             'tanggal',
-        //             today()
-        //         );
-        //     }
-        // )
-        //     ->where('anak_id', $anak->id)
-        //     ->whereNull('status')
-        //     ->first();
-
-        // if (!$jadwalHariIni) {
-
-        //     return back()->with(
-        //         'error',
-        //         'Peserta tidak terdaftar hari ini'
-        //     );
-        // }
-
         // $peserta = Peserta::where('jadwal_id', $jadwalHariIni->id)->first();
 
         $cekAbsen = Absen::where('tanggal', today())->where('anak_id', $anak->id)->first();
+
+        // if ($cekAbsen->status === 'false') {
+        //     return back()->with(
+        //         'error',
+        //         'Peserta tidak hadir'
+        //     );
+        // }
 
         // CEK KEHADIRAN
         if (!$cekAbsen) {
@@ -219,6 +204,88 @@ class AbsenController extends Controller
                 'error',
                 'Belum waktunya check out'
             );
+        }
+    }
+
+    public function update(Request $request)
+    {
+        $anak = auth()->user()->anak;
+
+        if (!$anak) {
+            return back()->with('error', 'Data anak tidak ditemukan.');
+        }
+
+        $tanggal = Carbon::today()->toDateString();
+        $jamSekarang = Carbon::now()->format('H:i:s');
+
+        try {
+            DB::transaction(function () use ($request, $anak, $tanggal, $jamSekarang) {
+
+                $absen = Absen::where('anak_id', $anak->id)
+                    ->where('tanggal', $tanggal)
+                    ->lockForUpdate()
+                    ->first();
+
+                // ==========================================
+                // LAPORAN TIDAK HADIR
+                // ==========================================
+                if ($request->jenis_laporan === 'tidak_hadir') {
+
+                    if ($absen && $absen->check_in) {
+                        throw new \Exception('Anak sudah melakukan check-in.');
+                    }
+
+                    if ($absen && $absen->status_checkin === false) {
+                        throw new \Exception('Laporan ketidakhadiran sudah pernah dikirim.');
+                    }
+
+                    if (!$absen) {
+                        $absen = new Absen();
+                        $absen->id = Absen::withTrashed()->count() + 1;
+                        $absen->anak_id = $anak->id;
+                        $absen->tanggal = $tanggal;
+                    }
+
+                    $absen->status_checkin  = 'false';
+                    $absen->status_checkout = 'false';
+                    $absen->paket_id        = $anak->paket_id;
+                    $absen->keterangan      = $request->keterangan;
+                    $absen->status          = 'false';
+
+                    $absen->save();
+                }
+
+                // ==========================================
+                // LAPORAN PULANG LEBIH AWAL
+                // ==========================================
+                if ($request->jenis_laporan === 'pulang_cepat') {
+
+                    if (!$absen || !$absen->check_in) {
+                        throw new \Exception('Anak belum melakukan check-in.');
+                    }
+
+                    if ($absen->check_out) {
+                        throw new \Exception('Anak sudah melakukan check-out.');
+                    }
+
+                    $absen->check_out        = Carbon::today()->setTimeFromTimeString($request->perkiraan_waktu_jemput)->format('Y-m-d H:i:s');
+                    $absen->status_checkout  = 'false';
+                    $absen->keterangan       = $request->keterangan;
+                    $absen->status           = 'false';
+
+                    $absen->save();
+                }
+            });
+
+            return redirect()->back()->with(
+                'success',
+                'Laporan kehadiran anak berhasil disimpan.'
+            );
+        } catch (\Throwable $e) {
+
+            report($e);
+
+            return back()->with('error', $e->getMessage());
         }
     }
 }
